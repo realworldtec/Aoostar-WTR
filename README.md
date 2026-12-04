@@ -15,7 +15,7 @@ It covers three things:
 |---|---|---|---|
 | 1 | **Cold-boot hang:** four large drives start their motors at once and exceed the 120 W adapter | Seagate *low current spin-up* (`ultra`), set once in each drive's firmware with openSeaChest | [Inrush current](docs/inrush-current.md) |
 | 2 | **SATA link errors:** link power management (LPM) transitions on a marginal link (UDMA CRC errors, link falling back to 1.5 Gb/s) | `ahci.mobile_lpm_policy=1`, made persistent on TrueNAS with two layers | [TrueNAS SATA LPM](docs/truenas-sata-lpm.md) |
-| 3 | **Burning in new drives** under the same link settings as production | A ShredOS USB stick with a known-good `grub.cfg` template and a one-line check script | [ShredOS burn-in](docs/shredos-burn-in.md) |
+| 3 | **Burning in new drives** (mandatory: 3–4 days for 24–28 TB) under the same link settings as production | A ShredOS USB stick with a known-good `grub.cfg` template and a one-line check script | [ShredOS burn-in](docs/shredos-burn-in.md) |
 
 Plus the [hardware notes](docs/hardware.md) (cooling, BIOS fan curve, bay order) and the [SMART counters](docs/smart-counters.md) worth watching.
 
@@ -31,6 +31,8 @@ Wall power during a cold boot, measured with a TP-Link HS300 on the stock 120 W 
 | WTR PRO | 2 × ST28000NM001C + 2 × ST24000NM000H | `ultra` | boots every time; **87 W peak**, ~59 W after the splash |
 
 Drive temperatures in a WTR PRO under a sustained ShredOS write, after replacing the stock fan with a Noctua NF-F12 iPPC-3000 and adjusting the BIOS fan curve: **47 °C → 40–41 °C**. Details in [docs/hardware.md](docs/hardware.md).
+
+Burn-in time, from the nwipe certificates (one zero pass plus a full verify, four drives in parallel): **about 74 hours per 28 TB drive and 59 hours per 24 TB**. Plan on 3 to 4 days. One of our first four new 28 TB drives took 96 hours with CRC errors and went back under RMA before it held any data: [why we certify every drive](docs/shredos-burn-in.md#certify-every-drive-before-it-holds-data).
 
 Full data and method: [docs/measurements.md](docs/measurements.md).
 
@@ -104,7 +106,7 @@ Every script prints its version, defaults to a read-only report, and changes som
 ## Three things worth knowing before you start
 
 1. **The kernel parameter is `ahci.mobile_lpm_policy`, not `ahci.lpm_policy`.** The second one doesn't exist: the kernel ignores it silently, and your ports stay where they were. Despite its name, the `mobile_` parameter applies to every AHCI controller.
-2. **On TrueNAS the kernel option alone may not reach every port.** Kernel 6.12 skips LPM setup on ports that advertise hot-plug or eSATA, which is what the WTR MAX's ports do. A POSTINIT boot task covers them. [Why](docs/truenas-sata-lpm.md#two-layers).
+2. **On TrueNAS the kernel option alone may not reach every port.** Kernel 6.12 skips LPM setup on ports that advertise hot-plug or eSATA, which is what the WTR MAX's ports do, even though AOOSTAR states they are not hot-plug capable. A POSTINIT boot task covers them. [Why](docs/truenas-sata-lpm.md#two-layers).
 3. **Low current spin-up only takes effect after a full power cycle.** A reboot leaves the drive at its old behaviour, so test with the cord pulled.
 
 ## Safety
@@ -113,6 +115,19 @@ Every script prints its version, defaults to a read-only report, and changes som
 - Running more or larger drives than the manufacturer rates the box for is your decision. This repository documents what worked on our hardware; it is not a guarantee for yours. Measure your own cold boot.
 - `ultra` makes the drives take a few seconds longer to become ready at power-on. AOOSTAR's advice, which we follow: **disable drive spin-down/standby** and let the drives run continuously.
 - The ShredOS stick **erases drives**. In nwipe, select only the drives you mean to wipe.
+
+## How we got here
+
+None of this came from a manual. It took about two weeks, from the first POST hang on 2026-11-23 to this release:
+
+- the four-drive boot hang, and the question to AOOSTAR that answered why ([what they said](docs/inrush-current.md#what-the-manufacturer-said));
+- fan swaps after drives reached 45–47 °C under burn-in;
+- a slow drive with CRC errors, bay-versus-drive testing, and an RMA;
+- the discovery that ShredOS defaults SATA links to a power-saving mode;
+- `ultra` spin-up proven over repeated cold power cycles;
+- finally, the kernel source, to explain why the WTR MAX's ports ignored the LPM setting.
+
+Each burn-in ran for days. Every claim here was tested on our own units before it was written down.
 
 ## Credits
 

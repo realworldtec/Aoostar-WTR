@@ -37,7 +37,7 @@ The BIOS item *Aggressive SATA Device Sleep* covers DevSleep only. It doesn't re
 
 **Found on a WTR MAX:** after setting the kernel option and a full power cycle, `ahci.mobile_lpm_policy=1` was on the running command line, yet every port with a disk still read `keep_firmware_settings`.
 
-**The cause is in the kernel.** TrueNAS 25.10 runs kernel 6.12. Its `ahci_update_initial_lpm_policy()` returns early, without applying the option, for any port that advertises hot-plug or eSATA (the PxCMD.HPCP or ESP bits, usually set by the BIOS hot-plug setting). The kernel comment says *"do not enable LPM if the port advertises itself as an external port"*. The kernel does accept a runtime write to `link_power_management_policy` on those ports, so a write at boot works.
+**The cause is in the kernel.** TrueNAS 25.10 runs kernel 6.12. Its `ahci_update_initial_lpm_policy()` returns early, without applying the option, for any port that advertises hot-plug or eSATA (the PxCMD.HPCP or ESP bits, usually set by the BIOS hot-plug setting). The WTR MAX's ports advertise hot-plug even though AOOSTAR states they are not hot-plug capable. The kernel comment says *"do not enable LPM if the port advertises itself as an external port"*. The kernel does accept a runtime write to `link_power_management_policy` on those ports, so a write at boot works.
 
 So the script stores both layers, and both live in the TrueNAS configuration database (they survive reboots and updates, and are included in config backups):
 

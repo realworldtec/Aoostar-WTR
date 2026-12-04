@@ -26,6 +26,8 @@ ShredOS / nwipe, zero pass with verify, four drives in parallel, LPM off:
 | ST28000NM000C | 269–273 MB/s |
 | ST28000NM001C | 257 MB/s |
 
+Those are the speeds at the start of a pass. Whole-pass durations and averages, taken from the nwipe certificates, are in [shredos-burn-in.md](shredos-burn-in.md#how-long-it-takes): about 74 h per 28 TB drive and 59 h per 24 TB drive.
+
 About 1,080 MB/s across four drives, so no controller bottleneck. The box drew about **53 W** at the wall during the wipe.
 
 ## Drive temperature, WTR PRO

@@ -28,7 +28,7 @@ Large Exos drives run warm. Seagate's in-service target that we work to is **40 
 
 With the stock fan, four 28 TB drives under a sustained ShredOS write reached **45–47 °C**, with the fan at about 1,000 RPM.
 
-We replaced the stock 120 mm fan with a **Noctua NF-F12 iPPC-3000 PWM** and changed the BIOS system fan settings:
+We replaced the stock 120 mm fan with a **Noctua NF-F12 iPPC-3000 PWM** and changed the BIOS system fan settings, under **System Monitoring › System Fan**:
 
 | BIOS item | Register | Value |
 |---|---|---|

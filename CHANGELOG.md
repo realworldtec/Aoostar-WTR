@@ -2,6 +2,13 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/); each script also prints its own version.
 
+## [1.0.1] - 2026-12-04
+
+### Changed
+- Docs: where the WTR PRO fan values live in the BIOS (System Monitoring › System Fan); the WTR MAX's SATA ports advertise hot-plug even though AOOSTAR states they are not hot-plug capable.
+- Docs: ShredOS burn-in is mandatory, with expected vs actual certification times from the nwipe certificates (about 74 h per 28 TB drive, 59 h per 24 TB; plan on 3 to 4 days) and the drive the burn-in caught.
+- README: "How we got here", the two weeks of testing behind this release.
+
 ## [1.0.0] - 2026-12-04
 
 First public release.

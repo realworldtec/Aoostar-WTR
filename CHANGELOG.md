@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/); each script also prints its own version.
+
+## [1.0.0] - 2026-12-04
+
+First public release.
+
+### Added
+- **Inrush current guide** ([docs/inrush-current.md](docs/inrush-current.md)): what AOOSTAR support said about the 22 TB rating and cold-boot power, why `ultra` is the standard on every model (longevity of the power supply, voltage regulation and drives), and the staged procedure (three-then-four detection, `ultra`, full power cycle, verify).
+- **`scripts/truenas/set-lowcurrent-spinup.sh` 1.3.0**: report / apply / undo / clean up Seagate low current spin-up with openSeaChest (latest release looked up automatically). Default model match `ST2[02468]000`: 20, 22, 24, 26 and 28 TB Seagate drives.
+- **`scripts/truenas/set-sata-lpm.sh` 1.1.0**: `ahci.mobile_lpm_policy` on TrueNAS SCALE as a kernel option plus a POSTINIT boot task, for ports the kernel skips at probe time.
+- **ShredOS burn-in**: the `ShredOS_grub_opt.cfg` template, `patch-shredos-stick.sh` 2.0.0 (copies it to USB sticks and verifies byte for byte) and `certify-checks.sh` 2026-12-03.1 (the three checks with baselines, saved to the stick).
+- Hardware notes (bay order, BIOS, the WTR PRO and WTR MAX fan swaps with BIOS fan values), SMART counter guide, and the measurements behind every recommendation.
+- CI: shellcheck, `bash -n` and a template check on every push.

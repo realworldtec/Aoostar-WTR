@@ -1,0 +1,35 @@
+name: lint
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: bash -n
+        run: |
+          set -e
+          for f in scripts/*/*.sh; do bash -n "$f"; echo "ok  $f"; done
+
+      - name: shellcheck
+        run: shellcheck -S warning scripts/*/*.sh
+
+      - name: ShredOS template
+        run: |
+          set -e
+          f=scripts/shredos/ShredOS_grub_opt.cfg
+          n=$(grep -Ec '^[[:space:]]*linux[[:space:]]+/boot/bzImage' "$f")
+          test "$n" -gt 0
+          test "$(grep -E '^[[:space:]]*linux[[:space:]]+/boot/bzImage' "$f" | grep -vc 'ahci\.mobile_lpm_policy=1')" -eq 0
+          ! grep -q 'ahci\.lpm_policy=' "$f"
+          echo "ok  $n ShredOS kernel line(s), each with ahci.mobile_lpm_policy=1"
+
+      - name: patch-shredos-stick.sh selftest
+        run: bash scripts/shredos/patch-shredos-stick.sh --selftest

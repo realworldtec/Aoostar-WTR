@@ -1,0 +1,44 @@
+name: Hardware report
+description: Share what worked (or didn't) on your box and drives.
+labels: ["hardware-report"]
+body:
+  - type: dropdown
+    id: model
+    attributes:
+      label: Box model
+      options: [WTR PRO, WTR MAX, R7, Other AOOSTAR model]
+    validations:
+      required: true
+  - type: input
+    id: bios
+    attributes:
+      label: BIOS version and power adapter
+      placeholder: e.g. stock 120 W adapter
+  - type: textarea
+    id: drives
+    attributes:
+      label: Drives
+      description: Model, capacity, firmware and bay for each drive (from `smartctl -i`).
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and version
+      placeholder: e.g. TrueNAS SCALE 25.10.1, ShredOS v2025.11
+  - type: checkboxes
+    id: changes
+    attributes:
+      label: What you applied
+      options:
+        - label: Low current spin-up (ultra)
+        - label: Low current spin-up (low)
+        - label: SATA LPM max_performance (TrueNAS)
+        - label: ShredOS template
+  - type: textarea
+    id: results
+    attributes:
+      label: Results
+      description: Cold-boot outcome, peak power and how you measured it, ports at max_performance, temperatures, anything unexpected.
+    validations:
+      required: true

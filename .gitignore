@@ -1,0 +1,4 @@
+# macOS Finder / editor clutter
+.DS_Store
+._*
+*.swp

@@ -1,0 +1,5 @@
+# Scripts and the GRUB template run on Linux/ShredOS: always LF, whatever the checkout platform.
+*.sh   text eol=lf
+*.cfg  text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf

@@ -1,7 +1,7 @@
 # SATA link power management off on TrueNAS SCALE
 
 **Applies to:** TrueNAS SCALE 25.10 on the WTR PRO, WTR MAX and R7. The kernel details apply to any Linux AHCI host.
-**Script:** [`scripts/truenas/set-sata-lpm.sh`](../scripts/truenas/set-sata-lpm.sh) (1.1.0)
+**Script:** [`scripts/truenas/set-sata-lpm.sh`](../scripts/truenas/set-sata-lpm.sh) (1.2.0; also runs on Proxmox VE, see [proxmox-sata-lpm.md](proxmox-sata-lpm.md))
 
 ## Why
 

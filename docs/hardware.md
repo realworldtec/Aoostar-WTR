@@ -14,6 +14,33 @@ All units run TrueNAS SCALE 25.10 from an M.2 NVMe boot drive (a 256 GB 2230 on 
 
 - **Bay 1 is the bottom bay, bay 4 the top.**
 - Linux `sdX` letters follow the SATA ports, not the bays, and can change between boots and operating systems. Always identify a drive by its **serial number** (`smartctl -i`, or Storage › Disks in TrueNAS).
+- **Bays to SATA ports (AMD WTR PRO, checked by serial with the unit open, 2026-12-13):**
+
+  | Bay | Position | Linux port | AHCI controller : port |
+  |---|---|---|---|
+  | 1 | bottom | `ata1` | first controller : 1 |
+  | 2 | | `ata2` | first controller : 2 |
+  | 3 | second from the top | `ata3` | second controller : 1 |
+  | 4 | top | `ata4` | second controller : 2 |
+
+  The PCI bus number of the controllers differs between units and operating systems (`05:00.0/.1` on one,
+  `07:00.0/.1` on another); the order does not. `set-sata-lpm.sh` (report mode) lists port, controller, disk
+  and serial side by side.
+
+## Drive caddies
+
+The caddies hold a drive with **four plastic snaps**, but the caddy rails also have **screw holes that line up
+with the drive's centre mounting holes. Use the screws.**
+
+- **Why:** a 7200 rpm drive produces torque and vibration, and the snaps alone leave some play. Over time that
+  vibration can work the drive out of alignment with the backplane connector in the chassis slot. A connector
+  that is no longer fully seated looks like a bad cable: UDMA CRC errors and the link falling back to a lower
+  speed.
+- **Seating:** with the caddy's retention lever still **open**, push the caddy in by pressing on its **centre**
+  until the drive is firmly home in the backplane connector, then close the lever. That gives a positive lock
+  in the seated position, rather than letting the lever pull a half-seated drive in.
+
+Small points, real consequences.
 
 ## BIOS
 

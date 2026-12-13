@@ -14,7 +14,7 @@ It covers three things:
 | | Problem | Fix | Guide |
 |---|---|---|---|
 | 1 | **Cold-boot hang:** four large drives start their motors at once and exceed the 120 W adapter | Seagate *low current spin-up* (`ultra`), set once in each drive's firmware with openSeaChest | [Inrush current](docs/inrush-current.md) |
-| 2 | **SATA link errors:** link power management (LPM) transitions on a marginal link (UDMA CRC errors, link falling back to 1.5 Gb/s) | `ahci.mobile_lpm_policy=1`, made persistent on TrueNAS with two layers | [TrueNAS SATA LPM](docs/truenas-sata-lpm.md) |
+| 2 | **SATA link errors:** link power management (LPM) transitions on a marginal link (UDMA CRC errors, link falling back to 1.5 Gb/s) | `ahci.mobile_lpm_policy=1`, made persistent with two layers; optional boot-time link speed cap for one bay | [TrueNAS SATA LPM](docs/truenas-sata-lpm.md) · [Proxmox, and disks passed through to a TrueNAS VM](docs/proxmox-sata-lpm.md) |
 | 3 | **Burning in new drives** (mandatory: 3–4 days for 24–28 TB) under the same link settings as production | A ShredOS USB stick with a known-good `grub.cfg` template and a one-line check script | [ShredOS burn-in](docs/shredos-burn-in.md) |
 
 Plus the [hardware notes](docs/hardware.md) (cooling, BIOS fan curve, bay order) and the [SMART counters](docs/smart-counters.md) worth watching.
@@ -70,6 +70,15 @@ If the box won't complete a cold boot yet, the guide's **stage 1** gets all four
 ./scripts/truenas/set-sata-lpm.sh                   # expect: OK  all N port(s) with disks are at max_performance
 ```
 
+### 2b. SATA LPM off and link speed (Proxmox VE, as root, on the host)
+
+```sh
+./scripts/truenas/set-sata-lpm.sh --apply --now                  # same script; detects Proxmox and its boot loader
+./scripts/truenas/set-sata-lpm.sh --apply --force-speed 3:3.0Gbps  # optional: cap ata3 at 3.0 Gb/s from boot
+```
+
+Disks passed through to a TrueNAS VM: set this on the **Proxmox host**, which owns the SATA links ([why](docs/proxmox-sata-lpm.md#disks-passed-through-to-a-truenas-vm)).
+
 ### 3. ShredOS burn-in stick (from a Mac or Linux workstation)
 
 ```sh
@@ -89,13 +98,15 @@ mkdir -p /m && mount $(cat /boot_device.txt)1 /m && sh /m/tools/certify-checks.s
 docs/
   inrush-current.md        the staged procedure for the cold-boot hang
   truenas-sata-lpm.md      ahci.mobile_lpm_policy on TrueNAS SCALE, and why one layer isn't enough
+  proxmox-sata-lpm.md      the same on Proxmox VE, the link speed cap, and disks passed through to a TrueNAS VM
   shredos-burn-in.md       the grub.cfg template, the stick patcher and the certify checks
   smart-counters.md        which SMART attributes to watch, and how to read Seagate's packed 188
   hardware.md              models, power adapter, bay order, cooling and the BIOS fan curve
   measurements.md          the numbers, how they were taken, and their limits
 scripts/
   truenas/set-lowcurrent-spinup.sh   openSeaChest wrapper: report, apply, undo, clean up
-  truenas/set-sata-lpm.sh            kernel option + POSTINIT boot task through the TrueNAS middleware
+  truenas/set-sata-lpm.sh            LPM kernel option + boot task (TrueNAS) or udev rule (Proxmox); --force-speed
+  proxmox/pve-tn-passthrough-test.sh TrueNAS VM with one disk passed through, to test the above
   shredos/ShredOS_grub_opt.cfg       the ShredOS grub.cfg template (LPM off, nwipe defaults)
   shredos/patch-shredos-stick.sh     copies the template onto USB sticks and verifies it byte for byte
   shredos/certify-checks.sh          the three burn-in checks, saved to the stick

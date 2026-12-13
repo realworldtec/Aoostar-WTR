@@ -2,6 +2,14 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/); each script also prints its own version.
 
+## [1.1.0] - 2026-12-13
+
+### Added
+- **Proxmox VE** ([docs/proxmox-sata-lpm.md](docs/proxmox-sata-lpm.md)): `set-sata-lpm.sh` on Proxmox (systemd-boot or GRUB, udev rule for layer 2), Proxmox's `med_power_with_dipm` default, a boot-time link speed cap, and a tested TrueNAS VM with a disk passed through by disk: the host owns the link and the drive's SMART; a 3.0 Gb/s cap cost a hard drive nothing measurable.
+- **`scripts/truenas/set-sata-lpm.sh` 1.2.0**: Proxmox VE / Debian; `--force-speed PORT:SPEED|none` (`libata.force`, other entries kept); the report lists ata port, controller:port, disk, serial, link speed and limit.
+- **`scripts/proxmox/pve-tn-passthrough-test.sh`**: builds the TrueNAS VM with one disk passed through (refuses a disk the host or another VM uses; `--destroy` never touches the disk).
+- Docs: bay-to-port map for the AMD WTR PRO (bay 3, second from the top = `ata3` = second controller, port 1); drive caddies (use the screws, not only the snaps); why not a bigger power adapter than the supplied 120 W.
+
 ## [1.0.1] - 2026-12-04
 
 ### Changed

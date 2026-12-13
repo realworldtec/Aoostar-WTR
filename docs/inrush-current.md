@@ -23,6 +23,14 @@ We asked AOOSTAR support before changing anything. In summary (their replies, 20
 
 That set the rules for everything below: stay inside the power design rather than work around it, measure the result, and keep the drives spinning.
 
+## Why not a bigger power adapter
+
+**A power adapter larger than the supplied 120 W is not recommended.** The adapter is not the only limit: the
+power for the drives passes through the board's own voltage regulation, which is sized for the 120 W design. A
+bigger adapter lets the box *try* to draw more than that circuitry was built for during a cold start, which
+risks burning out the internal voltage regulation rather than fixing anything. Lowering the drives' start-up
+peak with low current spin-up (`ultra`) keeps every part inside its design, so that is the correct fix.
+
 ## Why set it on every box
 
 The WTR MAX and R7 cold-boot with large drives without help. We set `ultra` on them anyway:

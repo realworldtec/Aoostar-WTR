@@ -74,8 +74,10 @@ If the box won't complete a cold boot yet, the guide's **stage 1** gets all four
 
 ```sh
 ./scripts/truenas/set-sata-lpm.sh --apply --now                  # same script; detects Proxmox and its boot loader
-./scripts/truenas/set-sata-lpm.sh --apply --force-speed 3:3.0Gbps  # optional: cap ata3 at 3.0 Gb/s from boot
+./scripts/truenas/set-sata-lpm.sh --apply --force-speed 3:3.0Gbps  # optional, on top of LPM off: cap ata3 at 3.0 Gb/s from boot
 ```
+
+The speed cap supplements LPM off; it never replaces it. A user report ([issue #1](https://github.com/realworldtec/Aoostar-WTR/issues/1)) saw the cap alone change nothing while LPM stayed at Proxmox's default; setting `max_performance` cleared the errors with all four links back at 6.0 Gb/s.
 
 Disks passed through to a TrueNAS VM: set this on the **Proxmox host**, which owns the SATA links ([why](docs/proxmox-sata-lpm.md#disks-passed-through-to-a-truenas-vm)).
 

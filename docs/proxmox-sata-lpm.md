@@ -43,6 +43,12 @@ the reboot the option was on the running command line and all four ports read `m
 
 ## Capping one port's link speed
 
+**Turn LPM off first.** The cap is an extra step for a port that still misbehaves with every port at
+`max_performance`; it does not fix LPM-induced errors on its own. In
+[issue #1](https://github.com/realworldtec/Aoostar-WTR/issues/1) a 3.0 Gb/s cap alone did nothing while LPM stayed
+at Proxmox's default `med_power_with_dipm`; setting `max_performance` on all four ports stopped the `BadCRC`
+errors on ata3 and brought every link back to 6.0 Gb/s, with the cap removed.
+
 For a port whose link won't train cleanly at 6.0 Gb/s (CRC errors, `BadCRC`/`10B8B` in `dmesg`, libata lowering
 the limit at runtime), cap it from boot. The kernel will not raise a lowered limit at runtime, and the runtime
 fallback is lost at every reboot: each boot trains at 6.0 Gb/s again, fails, and adds CRC errors before it falls
@@ -92,8 +98,8 @@ disk** (`qm set <vmid> -scsi1 /dev/disk/by-id/ata-...`). We built exactly that, 
 - **Only the host can see the drive's health.** SMART attributes, CRC counts and link errors are read on the
   Proxmox host (`smartctl` against `/dev/disk/by-id/ata-...`, `dmesg`). TrueNAS's own SMART tests and alerts do
   not work on a passed-through disk; schedule and watch them on the host.
-- **A 3.0 Gb/s cap is a safe workaround** for a bay whose link misbehaves at 6.0 Gb/s: no measurable cost for a
-  hard drive.
+- **LPM off comes first; a 3.0 Gb/s cap is only an extra step** for a bay whose link still misbehaves at
+  6.0 Gb/s with LPM off. It costs a hard drive nothing measurable, but it does not replace LPM off.
 
 If you want TrueNAS to own the links (its own LPM, SMART and alerts), pass through the whole AHCI **controller**
 (PCI passthrough, IOMMU) instead. Then all drives on that controller move to the VM together, and the guest's

@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/); each script also prints its own version.
 
+## [1.1.1] - 2026-12-17
+
+### Changed
+- Docs ([README](README.md), [docs/proxmox-sata-lpm.md](docs/proxmox-sata-lpm.md)): the link speed cap supplements LPM off and never replaces it. From [issue #1](https://github.com/realworldtec/Aoostar-WTR/issues/1): on a 5825U WTR PRO, a 3.0 Gb/s cap alone did not stop the `BadCRC` errors on ata3 (bay 3, second from the top) while LPM stayed at Proxmox's default; `max_performance` on every port did, with all links at 6.0 Gb/s. No script changes.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added
